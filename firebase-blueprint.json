@@ -1,0 +1,26 @@
+{
+  "entities": {
+    "Reservation": {
+      "title": "Reservation",
+      "description": "A vehicle reservation record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the reservation." },
+        "date": { "type": "string", "format": "date", "description": "The date of the reservation (YYYY-MM-DD)." },
+        "startTime": { "type": "string", "description": "Start time (HH:mm)." },
+        "endTime": { "type": "string", "description": "End time (HH:mm)." },
+        "department": { "type": "string", "description": "Requesting department." },
+        "coordinator": { "type": "string", "description": "Name of the coordinator." },
+        "reason": { "type": "string", "description": "Reason for usage." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the reservation was created." }
+      },
+      "required": ["date", "startTime", "endTime", "department", "coordinator", "reason"]
+    }
+  },
+  "firestore": {
+    "/reservations/{reservationId}": {
+      "schema": "Reservation",
+      "description": "Collection of vehicle reservations."
+    }
+  }
+}

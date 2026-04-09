@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: reservations
+    // Document ID: auto-generated
+    // Fields:
+    //   - date: string (required, YYYY-MM-DD)
+    //   - startTime: string (required, HH:mm)
+    //   - endTime: string (required, HH:mm)
+    //   - department: string (required, 1-100 chars)
+    //   - coordinator: string (required, 1-100 chars)
+    //   - reason: string (required, 1-500 chars)
+    //   - createdAt: timestamp (required)
+    //
+    // ===============================================================
+
+    match /reservations/{reservationId} {
+      // Allowing public access as requested: "Não é necessário sistema de login"
+      allow read: if true;
+      allow create: if isValidReservation(request.resource.data);
+      allow update: if isValidReservation(request.resource.data) && 
+                      request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if true; // In a real app, this should be restricted
+    }
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isValidReservation(data) {
+      return data.keys().hasAll(['date', 'startTime', 'endTime', 'department', 'coordinator', 'reason', 'createdAt']) &&
+             data.keys().hasOnly(['date', 'startTime', 'endTime', 'department', 'coordinator', 'reason', 'createdAt']) &&
+             data.date is string && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             data.startTime is string && data.startTime.matches('^\\d{2}:\\d{2}$') &&
+             data.endTime is string && data.endTime.matches('^\\d{2}:\\d{2}$') &&
+             data.department is string && data.department.size() >= 1 && data.department.size() <= 100 &&
+             data.coordinator is string && data.coordinator.size() >= 1 && data.coordinator.size() <= 100 &&
+             data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 500 &&
+             data.createdAt is timestamp;
+    }
+  }
+}
